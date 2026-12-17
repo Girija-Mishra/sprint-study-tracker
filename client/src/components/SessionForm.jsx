@@ -1,13 +1,13 @@
 import { useState } from 'react'
 
-function SessionForm({ onSave, onCancel }) {
-  const [formValues, setFormValues] = useState({
-    subject: '',
-    goal: '',
-    date: '',
-    duration: '',
-    status: '',
-  })
+function SessionForm({ initialValues, onSave, onCancel }) {
+  const [formValues, setFormValues] = useState(() => ({
+    subject: initialValues?.subject ?? '',
+    goal: initialValues?.goal ?? '',
+    date: initialValues?.date ?? '',
+    duration: initialValues?.duration?.toString() ?? '',
+    status: initialValues?.status ?? '',
+  }))
   const [errors, setErrors] = useState({})
 
   function handleChange(event) {
