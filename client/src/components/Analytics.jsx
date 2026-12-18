@@ -81,7 +81,7 @@ function Analytics({ sessions }) {
 
       <div className="analytics-summary">
         <article className="analytics-stat">
-          <span className="analytics-stat-label">Total study time</span>
+          <span className="analytics-stat-label">Total study hours</span>
           <strong>{formatStudyTime(totalMinutes)}</strong>
           <span className="analytics-stat-note">Across all sessions</span>
         </article>

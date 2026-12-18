@@ -28,7 +28,7 @@ body {
   min-height: 100vh;
   margin: 0;
   background:
-    radial-gradient(ellipse at 90% 0%, rgba(226, 216, 249, 0.55), transparent 34rem),
+    radial-gradient(ellipse at 90% 0%, rgba(226, 216, 249, 0.5), transparent 34rem),
     #f7f5fc;
 }
 
@@ -44,7 +44,8 @@ button {
 
 button:focus-visible,
 input:focus-visible,
-select:focus-visible {
+select:focus-visible,
+a:focus-visible {
   outline: 3px solid rgba(112, 72, 200, 0.25);
   outline-offset: 2px;
 }

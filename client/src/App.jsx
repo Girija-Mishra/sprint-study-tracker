@@ -1,9 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
+import DashboardSidebar from './components/DashboardSidebar'
 import DashboardHeader from './components/DashboardHeader'
 import WeeklySummary from './components/WeeklySummary'
 import Analytics from './components/Analytics'
 import SessionForm from './components/SessionForm'
 import SessionList from './components/SessionList'
+import SessionsPage from './components/SessionsPage'
+import CalendarPage from './components/CalendarPage'
 import {
   createSession,
   deleteSession,
@@ -16,6 +19,8 @@ function App() {
   const [sessions, setSessions] = useState([])
   const [isFormVisible, setIsFormVisible] = useState(false)
   const [sessionBeingEdited, setSessionBeingEdited] = useState(null)
+  const [activePage, setActivePage] = useState('overview')
+  const [newSessionDate, setNewSessionDate] = useState('')
   const [isLoading, setIsLoading] = useState(true)
   const [isSaving, setIsSaving] = useState(false)
   const [errorMessage, setErrorMessage] = useState('')
@@ -41,8 +46,9 @@ function App() {
     loadSessions()
   }, [])
 
-  function handleAddSession() {
+  function handleAddSession(date = '') {
     setSessionBeingEdited(null)
+    setNewSessionDate(date)
     setErrorMessage('')
     setIsFormVisible(true)
   }
@@ -80,6 +86,7 @@ function App() {
       }
 
       setSessionBeingEdited(null)
+      setNewSessionDate('')
       setIsFormVisible(false)
     } catch (error) {
       setErrorMessage(error.message || 'Could not save the study session.')
@@ -136,50 +143,92 @@ function App() {
 
   function handleCancelForm() {
     setSessionBeingEdited(null)
+    setNewSessionDate('')
     setIsFormVisible(false)
   }
 
   return (
-    <main className="app">
-      <DashboardHeader onAddSession={handleAddSession} />
-      <WeeklySummary totalMinutes={totalMinutes} />
-      {!isLoading && <Analytics sessions={sessions} />}
+    <div className="dashboard-layout">
+      <DashboardSidebar activePage={activePage} onNavigate={setActivePage} />
+      <main className="app" id="overview">
+        <DashboardHeader onAddSession={handleAddSession} />
 
-      {errorMessage && (
-        <p className="error-message" role="alert">
-          {errorMessage}
-        </p>
-      )}
+        {errorMessage && (
+          <p className="error-message" role="alert">
+            {errorMessage}
+          </p>
+        )}
 
-      {isFormVisible && (
-        <>
-          {isSaving && <p>Saving session...</p>}
-          <SessionForm
-            key={sessionBeingEdited?._id ?? 'new-session'}
-            initialValues={
-              sessionBeingEdited
-                ? {
-                    ...sessionBeingEdited,
-                    date: sessionBeingEdited.date.slice(0, 10),
-                  }
-                : null
-            }
-            onSave={handleSaveSession}
-            onCancel={handleCancelForm}
+        {isFormVisible && (
+          <section aria-label="Study session editor" className="session-editor">
+            <div className="editor-heading">
+              <div>
+                <p className="section-eyebrow">
+                  {sessionBeingEdited ? 'Update your progress' : 'Make it count'}
+                </p>
+                <h2>{sessionBeingEdited ? 'Edit session' : 'Plan a study sprint'}</h2>
+              </div>
+              {isSaving && <span className="saving-indicator">Saving…</span>}
+            </div>
+            <SessionForm
+              key={sessionBeingEdited?._id ?? `new-session-${newSessionDate}`}
+              initialValues={
+                sessionBeingEdited
+                  ? {
+                      ...sessionBeingEdited,
+                      date: sessionBeingEdited.date.slice(0, 10),
+                    }
+                  : newSessionDate
+                    ? { date: newSessionDate }
+                    : null
+              }
+              onSave={handleSaveSession}
+              onCancel={handleCancelForm}
+            />
+          </section>
+        )}
+
+        <section aria-label="Weekly study progress" className="weekly-overview">
+          <div className="overview-section-heading">
+            <div>
+              <p className="section-eyebrow">Your week at a glance</p>
+              <h2>Overview</h2>
+            </div>
+            {isLoading && <span className="loading-indicator">Loading your progress…</span>}
+          </div>
+          <WeeklySummary totalMinutes={totalMinutes} />
+        </section>
+
+        {isLoading ? (
+          <div aria-live="polite" className="dashboard-loading">
+            <span className="loading-spinner" />
+            <p>Loading your study dashboard…</p>
+          </div>
+        ) : activePage === 'overview' ? (
+          <>
+            <Analytics sessions={sessions} />
+            <SessionList
+              sessions={sessions}
+              onEdit={handleEditSession}
+              onDelete={handleDeleteSession}
+            />
+          </>
+        ) : activePage === 'sessions' ? (
+          <SessionsPage
+            sessions={sessions}
+            onEdit={handleEditSession}
+            onDelete={handleDeleteSession}
           />
-        </>
-      )}
-
-      {isLoading ? (
-        <p>Loading study sessions...</p>
-      ) : (
-        <SessionList
-          sessions={sessions}
-          onEdit={handleEditSession}
-          onDelete={handleDeleteSession}
-        />
-      )}
-    </main>
+        ) : (
+          <CalendarPage
+            sessions={sessions}
+            onAddSession={handleAddSession}
+            onEdit={handleEditSession}
+            onDelete={handleDeleteSession}
+          />
+        )}
+      </main>
+    </div>
   )
 }
 
