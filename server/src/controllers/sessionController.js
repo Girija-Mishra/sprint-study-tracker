@@ -74,9 +74,23 @@ function sendUnexpectedError(res, message, error) {
   })
 }
 
+function getSessionFields(data) {
+  const fields = {}
+
+  for (const field of ['subject', 'goal', 'date', 'duration', 'status']) {
+    if (Object.prototype.hasOwnProperty.call(data, field)) {
+      fields[field] = data[field]
+    }
+  }
+
+  return fields
+}
+
 async function getSessions(req, res) {
   try {
-    const sessions = await StudySession.find().sort({ date: -1 })
+    const sessions = await StudySession.find({ user: req.user.id }).sort({
+      date: -1,
+    })
 
     res.json({
       success: true,
@@ -100,7 +114,10 @@ async function createSession(req, res) {
   }
 
   try {
-    const session = await StudySession.create(req.body)
+    const session = await StudySession.create({
+      ...getSessionFields(req.body),
+      user: req.user.id,
+    })
 
     res.status(201).json({
       success: true,
@@ -128,9 +145,9 @@ async function updateSession(req, res) {
   }
 
   try {
-    const session = await StudySession.findByIdAndUpdate(
-      req.params.id,
-      req.body,
+    const session = await StudySession.findOneAndUpdate(
+      { _id: req.params.id, user: req.user.id },
+      getSessionFields(req.body),
       { new: true, runValidators: true },
     )
 
@@ -161,7 +178,10 @@ async function deleteSession(req, res) {
   }
 
   try {
-    const session = await StudySession.findByIdAndDelete(req.params.id)
+    const session = await StudySession.findOneAndDelete({
+      _id: req.params.id,
+      user: req.user.id,
+    })
 
     if (!session) {
       return res.status(404).json({
