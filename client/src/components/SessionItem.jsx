@@ -12,7 +12,14 @@ function SessionItem({ session, onEdit, onDelete }) {
         <strong>Duration:</strong> {session.duration} minutes
       </p>
       <p>
-        <strong>Status:</strong> {session.status}
+        <strong>Status:</strong>{' '}
+        <span
+          className={`status-badge status-${session.status
+            .toLowerCase()
+            .replace(' ', '-')}`}
+        >
+          {session.status}
+        </span>
       </p>
 
       <div className="session-actions">
